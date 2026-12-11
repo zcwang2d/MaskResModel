@@ -1,0 +1,106 @@
+{
+  "tno": {
+    "EN": {
+      "mean": 6.7591,
+      "std": 0.0144,
+      "n_seeds": 3
+    },
+    "SD": {
+      "mean": 33.0502,
+      "std": 0.2258,
+      "n_seeds": 3
+    },
+    "SF": {
+      "mean": 11.7449,
+      "std": 0.0177,
+      "n_seeds": 3
+    },
+    "AG": {
+      "mean": 27.881,
+      "std": 0.1544,
+      "n_seeds": 3
+    },
+    "SSIM_VIS": {
+      "mean": 0.6529,
+      "std": 0.0088,
+      "n_seeds": 3
+    },
+    "SSIM_IR": {
+      "mean": 0.6816,
+      "std": 0.004,
+      "n_seeds": 3
+    },
+    "MI": {
+      "mean": 2.9986,
+      "std": 0.0136,
+      "n_seeds": 3
+    },
+    "VIF": {
+      "mean": 0.9883,
+      "std": 0.0005,
+      "n_seeds": 3
+    },
+    "QabF": {
+      "mean": 0.5379,
+      "std": 0.0035,
+      "n_seeds": 3
+    },
+    "SCD": {
+      "mean": 1.7812,
+      "std": 0.0083,
+      "n_seeds": 3
+    }
+  },
+  "roadscene_test": {
+    "EN": {
+      "mean": 7.1372,
+      "std": 0.0025,
+      "n_seeds": 3
+    },
+    "SD": {
+      "mean": 41.8197,
+      "std": 0.1545,
+      "n_seeds": 3
+    },
+    "SF": {
+      "mean": 15.6754,
+      "std": 0.0418,
+      "n_seeds": 3
+    },
+    "AG": {
+      "mean": 36.6745,
+      "std": 0.1003,
+      "n_seeds": 3
+    },
+    "SSIM_VIS": {
+      "mean": 0.5499,
+      "std": 0.0077,
+      "n_seeds": 3
+    },
+    "SSIM_IR": {
+      "mean": 0.7103,
+      "std": 0.0047,
+      "n_seeds": 3
+    },
+    "MI": {
+      "mean": 3.2864,
+      "std": 0.0166,
+      "n_seeds": 3
+    },
+    "VIF": {
+      "mean": 0.9792,
+      "std": 0.0012,
+      "n_seeds": 3
+    },
+    "QabF": {
+      "mean": 0.5111,
+      "std": 0.0007,
+      "n_seeds": 3
+    },
+    "SCD": {
+      "mean": 1.7456,
+      "std": 0.0027,
+      "n_seeds": 3
+    }
+  }
+}

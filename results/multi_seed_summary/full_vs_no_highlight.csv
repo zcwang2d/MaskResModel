@@ -1,0 +1,13 @@
+dataset,metric,full_mean,full_std,ablation_mean,ablation_std,delta_full_minus_ablation,better_side
+roadscene_test,EN,7.1373,0.0011,6.971,0.0036,0.1663,full
+roadscene_test,MI,3.4644,0.0161,3.6751,0.0262,-0.2107,ablation
+roadscene_test,SD,42.4241,0.1865,41.0473,0.265,1.3768,full
+roadscene_test,SF,15.4469,0.0295,13.0466,0.0788,2.4003,full
+roadscene_test,SSIM_IR,0.6188,0.0013,0.5592,0.0029,0.0596,full
+roadscene_test,SSIM_VIS,0.635,0.0006,0.8078,0.0007,-0.1728,ablation
+tno,EN,6.8165,0.0179,6.8308,0.0293,-0.0143,ablation
+tno,MI,3.3871,0.0737,3.6358,0.1141,-0.2487,ablation
+tno,SD,34.7007,0.3848,38.1654,0.6685,-3.4647,ablation
+tno,SF,11.9308,0.0869,11.2551,0.1205,0.6757,full
+tno,SSIM_IR,0.5962,0.0047,0.5832,0.0083,0.013,full
+tno,SSIM_VIS,0.7222,0.0014,0.8083,0.0014,-0.0861,ablation

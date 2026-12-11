@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Local datasets, images, checkpoints, logs and generated outputs
+datasets/
+external_detection/
+runs/
+checkpoints/
+*.pth
+*.pt
+*.onnx
+*.log
+results/**/fused/
+results/**/*.png
+results/**/*.jpg
+!results/multi_seed_summary/*.csv
+!results/multi_seed_summary/*.json
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
