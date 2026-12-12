@@ -37,16 +37,19 @@ only as the `ab_with_hl` ablation.
 
 - `experiments/`: model (`model_v2.py`), loss (`loss_lite.py`), training
   (`train_lite.py`), the multi-seed driver (`run_lite.py`), per-image fusion
-  metrics (`eval_run.py`), detection evaluation, efficiency benchmark.
+  metrics (`eval_run.py`), a sanity check (`sanity_check.py`), and the CPU
+  timing benchmark used for `results/efficiency_baselines.csv`
+  (`benchmark_efficiency.py`).
 - `code/`: dataset, image I/O, metrics, and data-preparation helpers.
 - `code/detection_ext/`: scripts that produce the numbers reported in the
-  paper: standard VIF / Q^AB/F / AG definitions (`standard_metrics.py`,
-  `ag_standard.py`), the training-free pixel rules (`rule_sweep.py`),
-  aggregation into `paper_numbers.json` (`collect_final.py`), paired
-  significance tests (`final_significance.py`), the supplementary study
+  paper: standard VIF / Q^AB/F / AG definitions (`standard_metrics.py`),
+  the training-free pixel rules (`rule_sweep.py`), aggregation into
+  `paper_numbers.json` (`collect_final.py`), paired significance tests
+  (`final_significance.py`), the supplementary study
   (`final_supp_study.py`), efficiency timing (`efficiency_final.py`), and the
-  MSRS detection experiments (`gen_msrs_ext.py`, `gen_msrs_baselines.py`,
-  `detect_ext.py`, `eval_msrs_ext.py`).
+  MSRS detection experiment (`gen_msrs_ext.py`, `eval_msrs_ext.py`).
+- `code/metrics_fixed.py`, `code/significance_test.py`: the seven remaining
+  indices (EN, SD, SF, SSIM, MI, SCD) and the paired sign / Wilcoxon tests.
 - `data/`: pair manifests only; no images.
 - `results/`: the summary files copied from the runs that the paper reports.
 - `requirements.txt`: tested package versions.
@@ -102,6 +105,9 @@ and `results/final_20261212/significance.csv`.
 - Checkpoints and fused images are not included because of size and dataset
   licensing; `runs/` and the per-image result folders are produced by the
   commands above.
+- The fused images of the eight comparison methods were produced with the
+  authors' original, publicly available implementations and are expected
+  under `baselines/<method>/<dataset>/fused/`; they are not redistributed.
 - The detection scripts need the MSRS detection set, a YOLOv8n weight file,
   and COCO-format ground truth placed under `data/` (see the path constants
   at the top of `code/detection_ext/eval_msrs_ext.py`).
