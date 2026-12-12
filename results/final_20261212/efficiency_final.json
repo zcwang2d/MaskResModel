@@ -1,0 +1,9 @@
+{
+  "model": "TAMFuse (lite_ir, seed 42 weights)",
+  "ablation": "no_highlight",
+  "params_M": 0.3006,
+  "gmacs": 19.6671,
+  "threads": 12,
+  "cpu_ms": 66.6,
+  "cpu_ms_std": 6.38
+}

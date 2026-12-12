@@ -1,0 +1,7 @@
+method,params_M,flops_G,time_ms
+DWT,0.0,n/a,3.71
+GTF,0.0,n/a,12.345
+DenseFuse,0.0742,5.7661,232.118
+RFN_Nest,7.5242,111.1059,2219.466
+FusionGAN,0.9256,56.8177,664.99
+TarDAL,0.2966,19.4574,441.606
