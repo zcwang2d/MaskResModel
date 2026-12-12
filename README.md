@@ -1,79 +1,114 @@
-# TAMFuse code release (local staging copy)
+# TAMFuse
 
-This directory is a clean, local-only staging copy for the manuscript
-**“TAMFuse for Lightweight Infrared and Visible Image Fusion with
-Temperature-Aware Masking, Adaptive Residual Enhancement, and Highlight
-Suppression”**.
+Code for the manuscript **"TAMFuse for Lightweight Infrared and Visible Image Fusion
+with Temperature-Aware Masking, Adaptive Residual Enhancement, and Infrared
+Fidelity Supervision"** (Zhengwei Wang, Wenzhi Xia, Tao Liu, Xiuhua Zeng,
+Qujing Normal University).
 
-It was prepared on 2026-12-11. It has **not** been committed or pushed.
+TAMFuse is a 0.30 M-parameter network for infrared and visible image fusion.
+A mask subnet predicts a temperature-aware mask from the infrared image, a
+mask-guided residual branch enhances the thermal targets, and a gated fusion
+step with two learnable scalars combines the enhanced visible image with the
+infrared image.
 
-## Module naming
+## Final model
 
-The historical code names and the manuscript names correspond as follows:
-
-| Manuscript name | Code class/module |
+| Manuscript name | Code |
 |---|---|
-| TAM (temperature-aware masking) | `LTSM` / `mask_net` |
-| ARHE (adaptive residual enhancement) | `RCEM` / `res_net` |
-| HSM (highlight suppression) | highlight-repair branch in `forward()` |
-| Learnable fusion coefficients | `res_w`, `ir_w`, `theta` / AFHS |
-| TAMFuse full model | `MaskResModel` and `MaskResModelV2` |
+| LTSM (learned temperature-aware mask) | `LTSM` / `mask_net` in `experiments/model_v2.py` |
+| RCEM (residual enhancement) | `RCEM` / `res_net` in `experiments/model_v2.py` |
+| Gated fusion, learnable scalars | `res_w` (w_r) and `ir_w` (w_ir) in `MaskResModelV2.forward()` |
+| Four-term objective | `LiteLoss` in `experiments/loss_lite.py` |
+| TAMFuse (final model) | `MaskResModelV2("no_highlight")` trained with `LiteLoss(w_mask=1.0, w_bg=0.6, w_ir=0.6, w_res=0.05)` |
 
-`MaskResModelV2` additionally provides the `no_highlight` ablation. The
-`no_afhs`, `no_rcm`, `no_ltsm`, and `no_multi` switches are retained for the
-reported ablation history.
+Forward pass (M mask, R residual, IR3c infrared replicated to three channels):
+
+```
+M    = 0.45 * tanh(f_L(IR)) + 0.5
+R    = tanh(f_R([VIS; M]) * M) * sigmoid(w_r)
+base = VIS + R
+F    = clamp(base * (1 - beta * M) + IR3c * beta * M, 0, 1),  beta = sigmoid(w_ir)
+```
+
+The earlier highlight-repair branch is not part of the final model; it is kept
+only as the `ab_with_hl` ablation.
 
 ## Directory layout
 
-- `code/`: model, loss, dataset, metrics, training, evaluation, and data preparation scripts.
-- `experiments/`: multi-seed training, pipeline driver, ablation aggregation, efficiency and detection evaluation.
-- `data/`: original pair manifests only; no image data.
-- `results/multi_seed_summary/`: actual CSV/JSON summaries copied from the local runs.
-- `requirements.txt`: tested Python package versions.
-- `LICENSE`: MIT license.
+- `experiments/`: model (`model_v2.py`), loss (`loss_lite.py`), training
+  (`train_lite.py`), the multi-seed driver (`run_lite.py`), per-image fusion
+  metrics (`eval_run.py`), detection evaluation, efficiency benchmark.
+- `code/`: dataset, image I/O, metrics, and data-preparation helpers.
+- `code/detection_ext/`: scripts that produce the numbers reported in the
+  paper: standard VIF / Q^AB/F / AG definitions (`standard_metrics.py`,
+  `ag_standard.py`), the training-free pixel rules (`rule_sweep.py`),
+  aggregation into `paper_numbers.json` (`collect_final.py`), paired
+  significance tests (`final_significance.py`), the supplementary study
+  (`final_supp_study.py`), efficiency timing (`efficiency_final.py`), and the
+  MSRS detection experiments (`gen_msrs_ext.py`, `gen_msrs_baselines.py`,
+  `detect_ext.py`, `eval_msrs_ext.py`).
+- `data/`: pair manifests only; no images.
+- `results/`: the summary files copied from the runs that the paper reports.
+- `requirements.txt`: tested package versions.
 
 ## Quick start
 
 From the repository root:
 
 ```powershell
-# Full model, one seed (the legacy single-seed entry uses seed 42)
-python code/train_fusion.py --ablation full --epochs 100 `
-  --out runs/seed42_full
+# Final model, one seed
+python experiments/train_lite.py --variant lite_ir --seed 42 --out runs/seed42_lite_ir
 
-# Three-seed pipeline: training, TNO/RoadScene evaluation, mean +/- std aggregation
-python experiments/run_pipeline.py --ablation full --seeds 42 36 66 `
-  --epochs 100 --select-by val
+# Final model and ablations, three seeds each
+python experiments/run_lite.py --variants lite_ir --seeds 42 36 66
 
-# Evaluate an existing checkpoint
-python code/eval_fusion.py `
-  --run runs/seed42_full `
-  --manifest data/tno.csv `
-  --out results/seed42_full_tno
+# Per-image metrics of a trained run on a test manifest
+python experiments/eval_run.py --run runs/seed42_lite_ir --manifest data/tno.csv --out results/seed42_lite_ir_tno
 ```
 
-The pipeline writes checkpoints, logs, fused images, per-image metrics, and
-aggregate summaries under `runs/` and `results/`. Those binary/generated
-artifacts are ignored by `.gitignore`.
+Variants of `train_lite.py` (`--variant`):
+
+| Variant | Meaning |
+|---|---|
+| `lite_ir` | final model |
+| `lite` | without the infrared-fidelity term (w_ir = 0) |
+| `ab_no_rcm` | without the residual branch (base image is the visible image) |
+| `ab_no_ltsm` | mask replaced by the per-image min-max normalized infrared image |
+| `ab_with_hl` | highlight-repair branch added back |
+| `lw_ir03`, `lw_ir12`, `lw_bg03`, `lw_bg12` | loss-weight study (single seed) |
+
+## Reported results (mean over three seeds)
+
+| Test set | EN | SD | MI | VIF | Q^AB/F | SCD |
+|---|---|---|---|---|---|---|
+| TNO (54 pairs) | 6.900 | 39.08 | 4.032 | 0.735 | 0.539 | 1.647 |
+| RoadScene (40 pairs) | 7.043 | 43.00 | 4.238 | 0.602 | 0.473 | 1.610 |
+
+Efficiency: 0.3006 M parameters, 19.667 GMACs (multiply-add convention,
+fvcore; element-wise operators not counted), 66.6 ms per 256 x 256 pair on a
+desktop CPU with 12 threads. Baseline timings are in
+`results/efficiency_baselines.csv`; per-image values of every method and the
+paired Wilcoxon tests are in `results/standard_metrics/standard_metrics.csv`
+and `results/final_20261212/significance.csv`.
 
 ## Reproducibility notes
 
-- The tested environment was Python 3.12.13, PyTorch 2.11.0+cu128, and CUDA 12.8.
-- The included manifests preserve the original local absolute paths. They
-  must be regenerated or edited before running on another machine.
+- Tested environment: Python 3.12, PyTorch 2.11 with CUDA 12.8; training used
+  one NVIDIA RTX 5060 Laptop GPU.
+- The scripts derive all paths from the repository root. The manifests in
+  `data/` keep the local image paths of the original machine and must be
+  regenerated (`code/data_prep.py`, `code/tno_prep.py`) or edited before
+  running elsewhere.
 - Checkpoints and fused images are not included because of size and dataset
-  licensing constraints. They can be attached as GitHub Release assets if
-  desired.
-- The detection scripts require an independently annotated detection dataset
-  and external detector outputs. Missing GT or weights cause the script to
-  stop rather than produce placeholder metrics.
-- `results/multi_seed_summary/` contains only files actually produced by the
-  local runs; missing seeds or failed stages are not imputed.
+  licensing; `runs/` and the per-image result folders are produced by the
+  commands above.
+- The detection scripts need the MSRS detection set, a YOLOv8n weight file,
+  and COCO-format ground truth placed under `data/` (see the path constants
+  at the top of `code/detection_ext/eval_msrs_ext.py`).
+- `results/final_20261212/paper_numbers.json` (all numbers of the paper,
+  written by `collect_final.py`) is regenerated from the per-image metric
+  files and is not stored in the repository.
 
-## Before pushing
+## License
 
-1. Review `data/*.csv` and any remaining external paths.
-2. Confirm that no dataset images, checkpoints, logs, tokens, or private data
-   are staged.
-3. Run `python -m compileall code experiments`.
-4. Commit and push through the preferred branch strategy.
+MIT; see `LICENSE`.
