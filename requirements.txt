@@ -12,3 +12,4 @@ psutil==7.2.2
 thop==2.2.2
 fvcore==0.1.5
 ultralytics==8.4.171
+fusion-metrics==1.4.2
